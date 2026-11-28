@@ -7,10 +7,9 @@ import streamlit as st
 from matplotlib.patches import Patch
 
 
-# ============================================================
-# 1) A* (adaptado para la demo: parámetro opcional 'traza',
-#    contador incrementado tras el append, .get con valor 0)
-# ============================================================
+
+#  A* (adaptado para la demo: parámetro opcional 'traza', contador incrementado tras el append, .get con valor 0)
+
 def a_star(grafo, origen, destino, heuristica, traza=None):
     abiertos = []
     cerrados = set()
@@ -67,9 +66,9 @@ def a_star(grafo, origen, destino, heuristica, traza=None):
     return ruta, coste_total, expandidas
 
 
-# ============================================================
-# 2) EJEMPLOS
-# ============================================================
+
+# EJEMPLOS
+
 EJEMPLO_BASICO = {
     'titulo': '📘 Ejemplo 1 · 5 estaciones',
     'descripcion': ('Grafo pequeño para ver la mecánica de A*: la cola de '
@@ -121,9 +120,8 @@ EJEMPLO_DIFICIL = {
 EJEMPLOS = {'basico': EJEMPLO_BASICO, 'dificil': EJEMPLO_DIFICIL}
 
 
-# ============================================================
-# 3) AUXILIARES
-# ============================================================
+# AUXILIARES
+
 def violaciones_consistencia(grafo, h, tol=1e-9):
     return [(u, v) for u in grafo for v, c in grafo[u].items()
             if h[u] > c + h[v] + tol]
@@ -201,15 +199,14 @@ def dibujar_grafo(ejemplo, h, g_act, expandidos, nodo_actual, candidatos, ruta_f
     return fig
 
 
-# ============================================================
-# 4) INTERFAZ
-# ============================================================
+# INTERFAZ
+
 st.set_page_config(page_title="A* paso a paso", page_icon="🧭", layout="wide")
 st.title("A* paso a paso")
 st.caption("En cada paso A* expande el candidato con menor f = g + h. "
            "Pulsa «Siguiente» para ver qué candidato gana y por qué.")
 
-# ---- selector de ejemplo ----
+# selector de ejemplo
 st.sidebar.header("Configuración")
 ejemplo_key = st.sidebar.radio(
     "Ejemplo", options=list(EJEMPLOS.keys()),
@@ -231,7 +228,7 @@ st.sidebar.markdown(f"**Estaciones:** {len(ej['pos'])} · "
                     f"**Conexiones:** {len(ej['aristas'])}")
 st.sidebar.divider()
 
-# ---- pista: oculta en expander si es ejercicio, visible si no ----
+# pista: oculta en expander si es ejercicio, visible si no
 if es_ejercicio:
     with st.sidebar.expander("💡 Pista (solución)"):
         st.write(ej['pista'])
@@ -239,7 +236,7 @@ else:
     st.sidebar.markdown("**Qué observar**")
     st.sidebar.info(ej['pista'])
 
-# ---- cabecera origen → destino en grande ----
+# cabecera origen → destino en grande 
 st.markdown(
     f"""
     <div style="
@@ -259,7 +256,7 @@ st.markdown(
 )
 st.caption(ej['descripcion'])
 
-# ---- A* con traza ----
+#  A* con traza 
 traza = []
 ruta, coste_total, expandidas = a_star(grafo, origen, destino, heuristica, traza=traza)
 max_pasos = len(expandidas)
@@ -289,7 +286,7 @@ nodo_actual = expandidos[-1] if expandidos else None
 hay_siguiente = paso < max_pasos
 terminado = paso == max_pasos
 
-# ---- MODO EJERCICIO ----
+# MODO EJERCICIO
 if es_ejercicio:
     modo_ejercicio = st.sidebar.toggle(
         "Modo ejercicio (responde antes de avanzar)", value=True)
@@ -317,7 +314,7 @@ if modo_ejercicio and hay_siguiente and paso > 0 and abierta:
         correcto_quiz = False
     st.divider()
 
-# ---- botones ----
+#  botones 
 b1, b2, b3, b4 = st.columns(4)
 b1.button("Reiniciar", on_click=ir_a, args=(0,), disabled=paso == 0, key="b_reiniciar")
 b2.button("Anterior", on_click=ir_a, args=(paso - 1,), disabled=paso == 0, key="b_anterior")
@@ -327,7 +324,7 @@ b3.button("Siguiente", on_click=ir_a, args=(paso + 1,),
 b4.button("Final", on_click=ir_a, args=(max_pasos,), disabled=paso == max_pasos, key="b_final")
 st.progress(paso / max_pasos if max_pasos else 0, text=f"Paso {paso} de {max_pasos}")
 
-# ---- grafo + panel derecho ----
+# grafo + panel derecho
 izq, der = st.columns([1.15, 1])
 
 with izq:
