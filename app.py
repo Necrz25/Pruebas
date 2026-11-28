@@ -88,42 +88,33 @@ EJEMPLO_BASICO = {
 
 EJEMPLO_DIFICIL = {
     'titulo': '🎯 Ejemplo 2 · 7 estaciones (para la presentación)',
-    'descripcion': ('Tres rutas alternativas entre S y G. La superior parece '
-                    'directa, pero su último tramo (X→G) es muy caro. La '
+    'descripcion': ('Tres rutas alternativas entre A y G. La superior parece '
+                    'directa, pero su último tramo (C→G) es muy caro. La '
                     'inferior es más larga pero mucho más barata. La central '
                     'es un distractor. Observa cómo A* cambia de idea a mitad de camino.'),
     'es_ejercicio': False,
-    'pista': ('Orden de expansión: S → A → X → B → Y → Z → G. '
-              'Ojo: X ofrece a G un camino caro (g=23), pero A* no lo cierra '
-              'porque antes aparecen Y y Z con f=13 (menor que 14). '
-              'Cuando Y se expande, mejora el camino a G a g=14. Cuando Z se '
+    'pista': ('Orden de expansión: A → B → C → D → E → F → G. '
+              'Ojo: C ofrece a G un camino caro (g=23), pero A* no lo cierra '
+              'porque antes aparecen E y F con f=13 (menor que 14). '
+              'Cuando E se expande, mejora el camino a G a g=14. Cuando F se '
               'expande después (f=13 < 14), su arista a G da g=17, que NO '
               'mejora el 14 → se descarta. A* expande TODOS los nodos con '
               'f menor que el coste óptimo (14), aunque al final no formen '
-              'parte de la ruta. Ruta óptima: S→B→Y→G, coste 14.'),
-    'nombres_grafo': {
-    'S': 'A',
-    'A': 'B',
-    'X': 'C',
-    'B': 'D',
-    'Y': 'E',
-    'Z': 'F',
-    'G': 'G'
-    },          
+              'parte de la ruta. Ruta óptima: A→D→E→G, coste 14.'),
     'pos': {
-        'S': (0, 0),
-        'A': (3, 2.2), 'X': (7, 2.2),
-        'B': (3, -2.2), 'Y': (7, -2.2),
-        'Z': (5, 0),
+        'A': (0, 0),
+        'B': (3,  2.2), 'C': (7,  2.2),
+        'D': (3, -2.2), 'E': (7, -2.2),
+        'F': (5, 0),
         'G': (10, 0),
     },
-    'origen': 'S', 'destino': 'G',
+    'origen': 'A', 'destino': 'G',
     'aristas': {
-        ('S', 'A'): 5, ('A', 'X'): 3, ('X', 'G'): 15,
-        ('S', 'B'): 4, ('B', 'Y'): 5, ('Y', 'G'): 5,
-        ('S', 'Z'): 5, ('Z', 'G'): 12,
+        ('A', 'B'): 5, ('B', 'C'): 3, ('C', 'G'): 15,
+        ('A', 'D'): 4, ('D', 'E'): 5, ('E', 'G'): 5,
+        ('A', 'F'): 5, ('F', 'G'): 12,
     },
-    'heuristica': {'S': 12, 'A': 7, 'X': 4, 'B': 9, 'Y': 4, 'Z': 8, 'G': 0},
+    'heuristica': {'A': 12, 'B': 7, 'C': 4, 'D': 9, 'E': 4, 'F': 8, 'G': 0},
 }
 
 EJEMPLOS = {'basico': EJEMPLO_BASICO, 'dificil': EJEMPLO_DIFICIL}
@@ -148,7 +139,7 @@ def dibujar_grafo(ejemplo, h, g_act, expandidos, nodo_actual, candidatos, ruta_f
     pos = ejemplo['pos']
     aristas = ejemplo['aristas']
     origen, destino = ejemplo['origen'], ejemplo['destino']
-    nombres = ejemplo.get('nombres_grafo', {})
+
     G = nx.Graph()
     G.add_nodes_from(pos)
     G.add_edges_from(aristas)
@@ -171,12 +162,10 @@ def dibujar_grafo(ejemplo, h, g_act, expandidos, nodo_actual, candidatos, ruta_f
         else:
             bordes.append('#555555'); grosores.append(1)
 
-        nombre = nombres.get(n, n)
-
         if n in g_act:
-            etiquetas[n] = f"{nombre}\ng={g_act[n]}  h={h[n]}\nf={g_act[n] + h[n]}"
+            etiquetas[n] = f"{n}\ng={g_act[n]}  h={h[n]}\nf={g_act[n] + h[n]}"
         else:
-            etiquetas[n] = f"{nombre}\nh={h[n]}"
+            etiquetas[n] = f"{n}\nh={h[n]}"
 
     aristas_ruta = {frozenset(p) for p in zip(ruta_final, ruta_final[1:])}
     colores_arista = [COLOR_ULTIMO if frozenset(e) in aristas_ruta else '#9a9a9a'
