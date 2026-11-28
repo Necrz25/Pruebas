@@ -101,6 +101,15 @@ EJEMPLO_DIFICIL = {
               'mejora el 14 → se descarta. A* expande TODOS los nodos con '
               'f menor que el coste óptimo (14), aunque al final no formen '
               'parte de la ruta. Ruta óptima: S→B→Y→G, coste 14.'),
+    'nombres_grafo': {
+    'S': 'A',
+    'A': 'B',
+    'X': 'C',
+    'B': 'D',
+    'Y': 'E',
+    'Z': 'F',
+    'G': 'G'
+    },          
     'pos': {
         'S': (0, 0),
         'A': (3, 2.2), 'X': (7, 2.2),
@@ -139,7 +148,7 @@ def dibujar_grafo(ejemplo, h, g_act, expandidos, nodo_actual, candidatos, ruta_f
     pos = ejemplo['pos']
     aristas = ejemplo['aristas']
     origen, destino = ejemplo['origen'], ejemplo['destino']
-
+    nombres = ejemplo.get('nombres_grafo', {})
     G = nx.Graph()
     G.add_nodes_from(pos)
     G.add_edges_from(aristas)
@@ -162,10 +171,12 @@ def dibujar_grafo(ejemplo, h, g_act, expandidos, nodo_actual, candidatos, ruta_f
         else:
             bordes.append('#555555'); grosores.append(1)
 
+        nombre = nombres.get(n, n)
+
         if n in g_act:
-            etiquetas[n] = f"{n}\ng={g_act[n]}  h={h[n]}\nf={g_act[n] + h[n]}"
+            etiquetas[n] = f"{nombre}\ng={g_act[n]}  h={h[n]}\nf={g_act[n] + h[n]}"
         else:
-            etiquetas[n] = f"{n}\nh={h[n]}"
+            etiquetas[n] = f"{nombre}\nh={h[n]}"
 
     aristas_ruta = {frozenset(p) for p in zip(ruta_final, ruta_final[1:])}
     colores_arista = [COLOR_ULTIMO if frozenset(e) in aristas_ruta else '#9a9a9a'
